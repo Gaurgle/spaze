@@ -1,45 +1,56 @@
 # Spaze
 
-A terminal-first, project-centric team collaboration tool. Self-hostable, open source, GitHub-authenticated.
+![Rust](https://img.shields.io/badge/rust-1.85+-dea584?logo=rust)
+![Status](https://img.shields.io/badge/status-pre--alpha-orange)
+![License](https://img.shields.io/badge/License-Apache%202.0-green)
+![TUI](https://img.shields.io/badge/TUI-ratatui-cba6f7)
 
-> **Status:** pre-alpha. Phase 1.D shipped 2026-05-27. Sidebar navigation: arrow keys and `hjkl` drive sidebar selection, `Enter` activates a room, mouse clicks set focus and trigger region actions, buffers gain `Ctrl+u`/`Ctrl+d` half-page scroll. `FocusedRegion` enum + `LayoutRects` cache as forward infra for Phase 4. 113 tests cumulative. Phase 1.C shipped 2026-05-06: slash command parser with `/quit`, `/help`, `/me`, `/clear`, live input coloring (green/red while typing), `MessageBody::Action` proto variant, and `spaze-commands` crate. 91 tests cumulative. Phase 1.B complete: real TUI with Catppuccin Mocha theme, two terminals chat with author names.
+A team chat that lives in the terminal and that you host yourself. Notes and
+todos are part of the chat: you capture them inline while you talk.
 
-## Why?
+![two people chatting in the spaze TUI](docs/screenshots/chat.png)
 
-Slack and Discord are great until you want to run your own. Mattermost and Rocket.Chat are heavyweight. Spaze aims to be a single static binary, easy to self-host, and pleasant to use from a terminal, with notes and todos as first-class artifacts captured inline through chat.
+**Status: pre-alpha.** Phase 1 of 8 is complete. Two terminals can chat
+through a local server. Accounts, persistence and search are not built yet.
+The sections below keep the two apart.
 
-## Highlights
+## Why
 
-- **Single static binary** for server and client, no runtime dependencies.
-- **GitHub OAuth Device Flow** for identity, no password store on the server.
-- **TUI-first client** built with `ratatui`, mouse + vim + buttons all first-class peers.
-- **Inline `#note` and `#todo` capture** routed through the same parser as slash commands.
-- **Server-side full-text search** via SQLite FTS5.
-- **SQLite-backed**, with migrations baked into the server binary.
-- **Self-hosting in 10 minutes** via Docker Compose + Caddy.
+Slack and Discord work well until you want to run your own. Mattermost and
+Rocket.Chat are heavy to host. Spaze aims to be one static binary that is
+easy to self-host and pleasant to use from a terminal.
 
-## Repository Layout
+## Works today
 
-```
-spaze-proto/      Wire protocol types
-spaze-crypto/     Ed25519 device keys (message signing)
-spaze-storage/    SQLite + sqlx persistence layer
-spaze-server/     The daemon (`spaze-server` binary)
-spaze-client/     The TUI client (`spaze` binary)
-spaze-commands/   Slash command + inline tag registry
-```
+- **Chat between terminals.** A server and any number of clients, over a
+  plain WebSocket on the local machine.
+- **A full TUI client.** Sidebar, tab strip, room header, message timeline
+  and input box, built with `ratatui` in the Catppuccin Mocha theme.
+- **Vim modes and the mouse.** Normal and Insert modes, `hjkl` and arrow
+  keys in the sidebar, mouse clicks to focus, `Ctrl+u` and `Ctrl+d` to
+  scroll half a page.
+- **Slash commands.** `/quit`, `/help`, `/me` and `/clear`. The input turns
+  green or red while you type, to show if the command is valid.
+- **113 tests.** `cargo test --workspace` runs them.
 
-## Building
+## Planned
 
-Requires Rust 1.85 or newer.
+These are designed in [DESIGN.md](./DESIGN.md) and not built.
 
-```bash
-cargo build --workspace
-```
+- SQLite persistence, more than one space and room, reconnect with catch-up,
+  TLS (phase 2)
+- GitHub OAuth Device Flow and one Ed25519 key for each device (phase 3)
+- Themes, markdown and syntax highlighting (phase 4)
+- File upload and previews (phase 5)
+- Inline `#note` and `#todo` capture, pins, server-side full-text search
+  with SQLite FTS5 (phase 6)
+- Links to GitHub repos (phase 7)
+- Docker image, deployment guide, Homebrew tap (phase 8)
 
-## Running (Phase 1.B bare-WS TUI demo)
+## Run it
 
-Three terminals, one server, two clients:
+You need Rust 1.85 or newer. Use three terminals: one server and two
+clients.
 
 ```bash
 # Terminal 1
@@ -52,19 +63,45 @@ cargo run --bin spaze -- --name andreas
 cargo run --bin spaze -- --name beth
 ```
 
-Each client opens an alt-screen TUI with sidebar (server + room), tab strip, room header, message timeline, and input box. Press `i` to enter Insert mode, type a message, press Enter to send. `Esc` returns to Normal mode. `Tab` cycles tabs (room ↔ help). `Ctrl+B` toggles the sidebar. `?` opens the help buffer. `Ctrl+C` quits cleanly. `q` also quits.
+The server listens on port 9876. `--port` changes it. The client connects to
+`ws://127.0.0.1:9876/`. `--server` changes that. `--name` defaults to
+`$USER`.
 
-Authors render as their display names (the `--name` value) in `<andreas>` style. Catppuccin Mocha is the theme.
+## Keys
+
+| Key | Action |
+|-----|--------|
+| `i` | Insert mode: type a message |
+| `Enter` | Send the message, or open the selected room in the sidebar |
+| `Esc` | Back to Normal mode |
+| `h` `j` `k` `l`, arrows | Move in the sidebar |
+| `Tab` | Switch between the room and the help tab |
+| `Ctrl+u` `Ctrl+d` | Scroll half a page |
+| `Ctrl+B` | Show or hide the sidebar |
+| `?` | Help |
+| `q`, `Ctrl+C` | Quit |
+
+## Repository layout
+
+```
+spaze-proto/      Wire protocol types
+spaze-server/     The daemon (the spaze-server binary)
+spaze-client/     The TUI client (the spaze binary)
+spaze-commands/   Slash command and inline tag registry
+spaze-crypto/     Placeholder for device keys (phase 3)
+spaze-storage/    Placeholder for SQLite persistence (phase 2)
+```
 
 ## Documentation
 
-- [DESIGN.md](./DESIGN.md): architecture, scope, and locked decisions.
-- `LICENSE-APACHE` - Apache 2.0.
+- [DESIGN.md](./DESIGN.md): architecture, scope and the decisions that are
+  locked.
 
 ## Contributing
 
-Pre-alpha; not accepting external contributions yet. Star and watch if you're curious - issues will open once the MVP is functional.
+Spaze does not take outside contributions yet. Issues open when the MVP
+works.
 
 ## License
 
-Apache-2.0.
+Apache-2.0. See [LICENSE-APACHE](./LICENSE-APACHE).
